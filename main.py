@@ -324,7 +324,8 @@ class AsyncToolTasksPlugin(Star):
         self,
         event: AstrMessageEvent,
         tool_name: str,
-        tool_args: dict[str, Any] | str | None = None,
+        tool_args: dict[str, Any] | None = None,
+        tool_args_json: str = "",
         notify_on_finish: bool = False,
         tool_call_timeout_sec: int = 0,
     ) -> str:
@@ -332,7 +333,8 @@ class AsyncToolTasksPlugin(Star):
 
         Args:
             tool_name(string): 要调用的函数工具名称。
-            tool_args(object): 函数工具参数对象；也可传 JSON 字符串。
+            tool_args(object): 函数工具参数对象。
+            tool_args_json(string): 函数工具参数 JSON 字符串，会与 tool_args 合并。
             notify_on_finish(boolean): 任务完成后是否主动通知当前会话。
             tool_call_timeout_sec(number): 本次工具调用超时秒数，<=0 使用默认值。
         """
@@ -353,8 +355,12 @@ class AsyncToolTasksPlugin(Star):
         if not tool.active:
             return f"tool is inactive: {target_tool_name}"
 
+        merged_tool_args: dict[str, Any] = {}
         try:
-            parsed_tool_args = self._normalize_tool_args(tool_args)
+            if tool_args:
+                merged_tool_args.update(self._normalize_tool_args(tool_args))
+            if tool_args_json and tool_args_json.strip():
+                merged_tool_args.update(self._normalize_tool_args(tool_args_json))
         except Exception as e:
             return f"invalid tool_args: {e}"
 
@@ -381,7 +387,7 @@ class AsyncToolTasksPlugin(Star):
                 "task_id": task_id,
                 "owner_umo": owner_umo,
                 "tool_name": target_tool_name,
-                "tool_args": parsed_tool_args,
+                "tool_args": merged_tool_args,
                 "status": "pending",
                 "result": "",
                 "error": "",
@@ -396,7 +402,7 @@ class AsyncToolTasksPlugin(Star):
                 owner_umo=owner_umo,
                 tool=tool,
                 tool_name=target_tool_name,
-                tool_args=parsed_tool_args,
+                tool_args=merged_tool_args,
                 submit_event=event,
                 notify_on_finish=notify_flag,
                 tool_call_timeout_sec=effective_timeout,

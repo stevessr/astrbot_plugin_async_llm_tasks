@@ -18,12 +18,10 @@ from astrbot.core.astr_agent_tool_exec import FunctionToolExecutor
 from astrbot.core.message.message_event_result import MessageChain
 
 
-class AsyncLLMTasksPlugin(Star):
+class AsyncToolTasksPlugin(Star):
     _DENY_TOOL_NAMES = {
         "async_tool_submit",
         "async_tool_wait",
-        "async_llm_submit",
-        "async_llm_wait",
     }
 
     def __init__(self, context: Context, config: dict | None = None) -> None:
@@ -478,35 +476,3 @@ class AsyncLLMTasksPlugin(Star):
         if status == "cancelled":
             return f"task_id={resolved_task_id} tool={tool_name} cancelled."
         return f"task_id={resolved_task_id} tool={tool_name} status={status}."
-
-    @llm_tool("async_llm_submit")
-    async def async_llm_submit(
-        self,
-        event: AstrMessageEvent,
-        tool_name: str,
-        tool_args: dict[str, Any] | str | None = None,
-        notify_on_finish: bool = False,
-        tool_call_timeout_sec: int = 0,
-    ) -> str:
-        """兼容别名：等价于 async_tool_submit。"""
-        return await self.async_tool_submit(
-            event=event,
-            tool_name=tool_name,
-            tool_args=tool_args,
-            notify_on_finish=notify_on_finish,
-            tool_call_timeout_sec=tool_call_timeout_sec,
-        )
-
-    @llm_tool("async_llm_wait")
-    async def async_llm_wait(
-        self,
-        event: AstrMessageEvent,
-        task_id: str = "",
-        timeout_sec: int = 60,
-    ) -> str:
-        """兼容别名：等价于 async_tool_wait。"""
-        return await self.async_tool_wait(
-            event=event,
-            task_id=task_id,
-            timeout_sec=timeout_sec,
-        )

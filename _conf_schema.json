@@ -1,0 +1,32 @@
+{
+  "async_tool_enabled": {
+    "description": "启用异步函数工具任务",
+    "type": "bool",
+    "default": true
+  },
+  "default_wait_timeout_sec": {
+    "description": "默认等待超时时间（秒）",
+    "type": "int",
+    "default": 60
+  },
+  "default_tool_call_timeout_sec": {
+    "description": "后台工具调用默认超时时间（秒）",
+    "type": "int",
+    "default": 300
+  },
+  "task_retention_sec": {
+    "description": "已完成任务保留时间（秒）",
+    "type": "int",
+    "default": 1800
+  },
+  "max_concurrent_tasks_per_session": {
+    "description": "每个会话最大并发任务数",
+    "type": "int",
+    "default": 3
+  },
+  "default_notify_on_finish": {
+    "description": "默认在任务完成后主动通知",
+    "type": "bool",
+    "default": false
+  }
+}

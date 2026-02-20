@@ -1,0 +1,5 @@
+name: astrbot_plugin_async_llm_tasks
+display_name: Async LLM Tasks
+desc: 为 LLM 提供异步任务提交与等待能力
+author: steve
+version: 0.1.0
